@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>俄罗斯方块 - 双人对战</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="mode-selector" id="modeSelector">
+        <div class="mode-panel">
+            <h1>🎮 俄罗斯方块</h1>
+            <h2>选择游戏模式</h2>
+            <div class="mode-buttons">
+                <button class="mode-btn" id="singleModeBtn">
+                    <span class="mode-icon">👤</span>
+                    <span class="mode-title">单人模式</span>
+                    <span class="mode-desc">经典俄罗斯方块</span>
+                </button>
+                <button class="mode-btn" id="doubleModeBtn">
+                    <span class="mode-icon">👥</span>
+                    <span class="mode-title">双人对战</span>
+                    <span class="mode-desc">与好友一起竞技</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="difficulty-selector hidden" id="difficultySelector">
+        <div class="mode-panel">
+            <h1>🎯 选择难度</h1>
+            <h2>不同难度速度和挑战不同</h2>
+            <div class="player-name-input">
+                <label for="playerNameInput">👤 玩家名称：</label>
+                <input type="text" id="playerNameInput" placeholder="请输入你的名字" maxlength="15">
+            </div>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn easy" data-difficulty="easy">
+                    <span class="difficulty-icon">😊</span>
+                    <span class="difficulty-title">简单</span>
+                    <span class="difficulty-desc">速度: 慢 | 适合新手</span>
+                    <span class="difficulty-speed">初始速度: 1.0秒/格</span>
+                </button>
+                <button class="difficulty-btn normal" data-difficulty="normal">
+                    <span class="difficulty-icon">😐</span>
+                    <span class="difficulty-title">普通</span>
+                    <span class="difficulty-desc">速度: 中等 | 经典体验</span>
+                    <span class="difficulty-speed">初始速度: 0.8秒/格</span>
+                </button>
+                <button class="difficulty-btn hard" data-difficulty="hard">
+                    <span class="difficulty-icon">😤</span>
+                    <span class="difficulty-title">困难</span>
+                    <span class="difficulty-desc">速度: 快 | 挑战自我</span>
+                    <span class="difficulty-speed">初始速度: 0.6秒/格</span>
+                </button>
+                <button class="difficulty-btn expert" data-difficulty="expert">
+                    <span class="difficulty-icon">🔥</span>
+                    <span class="difficulty-title">地狱</span>
+                    <span class="difficulty-desc">速度: 极快 | 高手专属</span>
+                    <span class="difficulty-speed">初始速度: 0.4秒/格</span>
+                </button>
+            </div>
+            <button class="control-btn" id="backToDifficultyBtn">返回模式选择</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="gameContainer">
+        <div class="game-wrapper" id="gameWrapper">
+            <!-- 玩家1区域 -->
+            <div class="player-section" id="player1Section">
+                <div class="player-header">
+                    <h2 class="player-title">玩家1</h2>
+                </div>
+                <div class="game-content">
+                    <div class="game-area">
+                        <canvas id="gameCanvas1" width="300" height="600"></canvas>
+                    </div>
+                    <!-- 移动端触屏按钮和控制按钮 -->
+                    <div class="mobile-controls-wrapper">
+                        <div class="touch-controls" id="touchControls1">
+                            <div class="touch-row">
+                                <button class="touch-btn" data-action="rotate" data-player="1">🔄</button>
+                            </div>
+                            <div class="touch-row">
+                                <button class="touch-btn" data-action="left" data-player="1">◀️</button>
+                                <button class="touch-btn" data-action="down" data-player="1">🔽</button>
+                                <button class="touch-btn" data-action="right" data-player="1">▶️</button>
+                            </div>
+                            <div class="touch-row">
+                                <button class="touch-btn touch-btn-drop" data-action="drop" data-player="1">⬇️ 落下</button>
+                            </div>
+                            <div class="next-preview">
+                                <h3>下一个</h3>
+                                <canvas id="nextCanvas1" width="120" height="120"></canvas>
+                            </div>
+                        </div>
+                        <div class="mobile-game-controls">
+                            <button id="startBtnMobile" class="control-btn primary mobile-control-btn">开始</button>
+                            <button id="pauseBtnMobile" class="control-btn mobile-control-btn" disabled>暂停</button>
+                            <button id="leaderboardMenuBtnMobile" class="control-btn mobile-control-btn">排行榜</button>
+                            <button id="backBtnMobile" class="control-btn mobile-control-btn">返回</button>
+                        </div>
+                    </div>
+                    <div class="info-panel next-desktop">
+                        <h3>下一个</h3>
+                        <canvas id="nextCanvas1Desktop" width="120" height="120"></canvas>
+                    </div>
+                    <div class="info-panel stats">
+                        <h3>统计</h3>
+                        <div class="stat-item">
+                            <span>难度:</span>
+                            <span id="difficulty1">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>得分:</span>
+                            <span id="score1">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>等级:</span>
+                            <span id="level1">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>行数:</span>
+                            <span id="lines1">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls-info">
+                    <p><kbd>A</kbd> 左移 <kbd>D</kbd> 右移</p>
+                    <p><kbd>S</kbd> 快速下降 <kbd>W</kbd> 旋转</p>
+                    <p><kbd>Shift</kbd> 直接落下</p>
+                </div>
+            </div>
+
+            <!-- 中间控制区 -->
+            <div class="center-controls">
+                <div class="control-row">
+                    <button id="startBtn" class="control-btn primary">开始游戏</button>
+                </div>
+                <div class="control-row">
+                    <button id="backBtn" class="control-btn">返回</button>
+                    <button id="leaderboardMenuBtn" class="control-btn">排行榜</button>
+                    <button id="pauseBtn" class="control-btn" disabled>暂停</button>
+                </div>
+            </div>
+
+            <!-- 玩家2区域（双人模式） -->
+            <div class="player-section hidden" id="player2Section">
+                <div class="player-header">
+                    <h2 class="player-title">玩家2</h2>
+                </div>
+                <div class="game-content">
+                    <div class="game-area">
+                        <canvas id="gameCanvas2" width="300" height="600"></canvas>
+                    </div>
+                    <!-- 移动端触屏按钮 -->
+                    <div class="touch-controls" id="touchControls2">
+                        <div class="touch-row">
+                            <button class="touch-btn" data-action="rotate" data-player="2">🔄</button>
+                        </div>
+                        <div class="touch-row">
+                            <button class="touch-btn" data-action="left" data-player="2">◀️</button>
+                            <button class="touch-btn" data-action="down" data-player="2">🔽</button>
+                            <button class="touch-btn" data-action="right" data-player="2">▶️</button>
+                        </div>
+                        <div class="touch-row">
+                            <button class="touch-btn touch-btn-drop" data-action="drop" data-player="2">⬇️ 落下</button>
+                        </div>
+                        <div class="next-preview">
+                            <h3>下一个</h3>
+                            <canvas id="nextCanvas2" width="120" height="120"></canvas>
+                        </div>
+                    </div>
+                    <div class="info-panel next-desktop">
+                        <h3>下一个</h3>
+                        <canvas id="nextCanvas2Desktop" width="120" height="120"></canvas>
+                    </div>
+                    <div class="info-panel stats">
+                        <h3>统计</h3>
+                        <div class="stat-item">
+                            <span>难度:</span>
+                            <span id="difficulty2">-</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>得分:</span>
+                            <span id="score2">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>等级:</span>
+                            <span id="level2">1</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>行数:</span>
+                            <span id="lines2">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="controls-info">
+                    <p><kbd>←</kbd> 左移 <kbd>→</kbd> 右移</p>
+                    <p><kbd>↓</kbd> 快速下降 <kbd>↑</kbd> 旋转</p>
+                    <p><kbd>空格</kbd> 直接落下</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 游戏结束弹窗 -->
+    <div id="gameOver" class="game-over hidden">
+        <h2 id="gameOverTitle">游戏结束</h2>
+        <div id="gameOverContent"></div>
+        <div id="rankingInfo" class="ranking-info hidden">
+            <div class="rank-badge">
+                <span class="rank-icon">🏆</span>
+                <span class="rank-text">排名: <span id="currentRank">-</span></span>
+            </div>
+            <p class="rank-message" id="rankMessage"></p>
+        </div>
+        <button id="viewLeaderboardBtn" class="control-btn">查看排行榜</button>
+        <button id="restartBtn" class="control-btn primary">重新开始</button>
+        <button id="backToMenuBtn" class="control-btn">返回主菜单</button>
+    </div>
+
+    <!-- 排行榜弹窗 -->
+    <div id="leaderboard" class="leaderboard hidden">
+        <div class="leaderboard-panel">
+            <h2>🏆 排行榜</h2>
+            <div class="difficulty-tabs">
+                <button class="tab-btn active" data-tab="all">综合榜</button>
+                <button class="tab-btn" data-tab="easy">简单</button>
+                <button class="tab-btn" data-tab="normal">普通</button>
+                <button class="tab-btn" data-tab="hard">困难</button>
+                <button class="tab-btn" data-tab="expert">地狱</button>
+            </div>
+            <div id="leaderboardContent" class="leaderboard-content">
+                <!-- 排行榜内容将动态生成 -->
+            </div>
+            <div class="leaderboard-actions">
+                <button id="clearLeaderboardBtn" class="control-btn danger">清空排行榜</button>
+                <button id="closeLeaderboardBtn" class="control-btn primary">关闭</button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
